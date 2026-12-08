@@ -11,10 +11,16 @@ TUNNEL_URL = "https://rastreador-passagens.onrender.com"
 bot = telebot.TeleBot(TELEGRAM_TOKEN)
 
 
-#trava de entrada
-if str(message.chat.id) != "1377560958":
+MEU_ID_PERMITIDO = "1377560958"
+
+# Trava de entrada: bloqueia qualquer usuário não autorizado antes dos demais handlers
+@bot.message_handler(func=lambda message: str(message.chat.id) != MEU_ID_PERMITIDO)
+def bloquear_nao_autorizado(message):
     bot.send_message(message.chat.id, "Bot privado. Sem créditos.")
-    return
+
+@bot.callback_query_handler(func=lambda call: str(call.message.chat.id) != MEU_ID_PERMITIDO)
+def bloquear_callback_nao_autorizado(call):
+    bot.answer_callback_query(call.id, text="Bot privado. Sem créditos.", show_alert=True)
 
 def enviar_boas_vindas(message):
     nome = message.from_user.first_name
